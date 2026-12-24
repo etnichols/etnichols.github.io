@@ -26,7 +26,7 @@ The final system design consists of 4 primary components: the iOS application, t
 
 The iOS Application handles authenticating the user’s Spotify account (to allow access to their API) and allows users to select a song for which to take heart rate measurements. The app utilizes Apple’s HealthKit framework to query the heart rate sensors embedded in the Apple Watch. After the user selects a song, the app takes measurable song data provided by the Spotify API, attaches the measured heart rate (queried every five seconds) and makes a POST call to a RESTful API built with Node.JS on the Pi.
 
-![](/static/images/led-soundsystem/images/blockdiagram.png)
+![](/static/images/led-soundsystem/blockdiagram.png)
 
 ##### Apple Watch Application
 
@@ -44,9 +44,9 @@ The lights constitute our final experimental variable. They are implemented usin
 
 We gathered heart rate data using a playlist of 8 songs from Spotify, across a variety of acoustic attributes. We ran our tests using three different lighting environments: a control environment of plain white light, a strong red, and a cool blue. With all other factors held constant, this allowed us to gauge how much lights effect heart rate. The light color is taken into account in the Plotly graphs. Timestamped measurements were sent to and stored on the server. These measurements were then cleaned, removing all ”jumpy” data and misreads (i.e. any measurement showing a +/- 20 BPM drop within a span of 1-3 seconds was thrown out, as these would be characteristic of a heart attack, not a reaction to song or light). Graphs for the heart rate data across the three lighting environments were then created using Plot.ly. Time series plots of Bon Iver’s ”Skinny Love,” and Big Gigantic’s ”It’s Goin’ Down” are below.
 
-![](/static/images/led-soundsystem/images/goodtimeseries.png)
+![](/static/images/led-soundsystem/goodtimeseries.png)
 
-![](/static/images/led-soundsystem/images/itsgoindown.png)
+![](/static/images/led-soundsystem/itsgoindown.png)
 
 We aggregated data from all 24 tests using R and Microsoft Excel. We examined initial, maximum, and average heart rates, as well as the max differential, all illustrated in the table below.
 
