@@ -36,8 +36,6 @@ module.exports = () => {
   const plugins = [withBundleAnalyzer]
   return plugins.reduce((acc, next) => next(acc), {
     reactStrictMode: true,
-    // PROTOTYPE: design variants are off on the live site. See components/prototype/README.md.
-    env: { PROTOTYPE: process.env.VERCEL_ENV === 'production' ? 'off' : 'on' },
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
     images: {
       remotePatterns: [
@@ -46,6 +44,13 @@ module.exports = () => {
           hostname: 'picsum.photos',
         },
       ],
+    },
+    async redirects() {
+      return [
+        // The writing page lists every post and filters by tag, so it replaced these.
+        { source: '/blog/page/:page', destination: '/blog', permanent: true },
+        { source: '/tags', destination: '/blog', permanent: true },
+      ]
     },
     async headers() {
       return [

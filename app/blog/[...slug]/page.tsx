@@ -7,20 +7,9 @@ import { compileBlogPostMdx } from '@/lib/content/compile-blog-mdx'
 import type { AuthorDoc, BlogDoc } from '@/lib/content/types'
 import { allCoreContent, coreContent, sortPosts } from '@/lib/content/utils'
 import { Metadata } from 'next'
-import { PrototypePage } from '@/components/prototype/gate'
-import { toPostSummary } from '@/components/prototype/to-post-summary'
 import PageTitle from '@/components/page-title'
-import PostBanner from '@/layouts/post-banner'
 import PostLayout from '@/layouts/post-layout'
-import PostSimple from '@/layouts/post-simple'
 import siteMetadata from '@/data/site-metadata'
-
-const defaultLayout = 'PostLayout'
-const layouts = {
-  PostSimple,
-  PostLayout,
-  PostBanner,
-}
 
 export async function generateMetadata({
   params,
@@ -104,7 +93,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
   }
 
   const prev = sortedCoreContents[postIndex + 1]
-  const next = sortedCoreContents[postIndex - 1]
   const post = allBlogs.find((p) => p.slug === slug) as BlogDoc
   const authorList = post?.authors || ['default']
   const authorDetails = authorList.map((authorSlug) => {
@@ -121,28 +109,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
     })),
   }
 
-  const Layout = layouts[post.layout || defaultLayout]
-
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PrototypePage
-        view={{
-          page: 'post',
-          post: toPostSummary(mainContent),
-          toc: post.toc,
-          newer: next && { slug: next.slug, title: next.title },
-          older: prev && { slug: prev.slug, title: prev.title },
-          body: mdxBody,
-        }}
-      >
-        <Layout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
-          {mdxBody}
-        </Layout>
-      </PrototypePage>
+      <PostLayout content={mainContent} prev={prev}>
+        {mdxBody}
+      </PostLayout>
     </>
   )
 }
