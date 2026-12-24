@@ -29,3 +29,35 @@ input:-webkit-autofill:focus {
     background-color 600000s 0s,
     color 600000s 0s;
 }
+
+/* PROTOTYPE: see components/prototype/README.md */
+.proto code,
+.proto pre {
+  font-family: var(--font-google-sans-code), monospace;
+}
+
+.proto-prose h1,
+.proto-prose h2,
+.proto-prose h3 {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 2rem;
+}
+
+/* Several posts use level-one headings for sections. */
+.proto-prose h1 {
+  font-size: 1.6em;
+  line-height: 1.25;
+  margin: 2em 0 0.7em;
+}
+
+.proto-prose img {
+  border-radius: 0.5rem;
+}
+
+.proto a:focus-visible,
+.proto button:focus-visible {
+  outline: 2px solid theme('colors.primary.500');
+  outline-offset: 3px;
+  border-radius: 4px;
+}

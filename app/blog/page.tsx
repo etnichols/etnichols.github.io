@@ -1,5 +1,7 @@
 import { buildTagCounts, getAllBlogs } from '@/lib/content/blog'
 import { allCoreContent, sortPosts } from '@/lib/content/utils'
+import { PrototypePage } from '@/components/prototype/gate'
+import { toPostSummary } from '@/components/prototype/to-post-summary'
 import ListLayoutWithTags from '@/layouts/list-layout-with-tags'
 import { genPageMetadata } from 'app/seo'
 
@@ -22,12 +24,14 @@ export default async function BlogPage() {
   }
 
   return (
-    <ListLayoutWithTags
-      posts={posts}
-      initialDisplayPosts={initialDisplayPosts}
-      pagination={pagination}
-      title="All Posts"
-      tagCounts={tagCounts}
-    />
+    <PrototypePage view={{ page: 'writing', posts: posts.map(toPostSummary) }}>
+      <ListLayoutWithTags
+        posts={posts}
+        initialDisplayPosts={initialDisplayPosts}
+        pagination={pagination}
+        title="All Posts"
+        tagCounts={tagCounts}
+      />
+    </PrototypePage>
   )
 }

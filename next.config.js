@@ -36,6 +36,8 @@ module.exports = () => {
   const plugins = [withBundleAnalyzer]
   return plugins.reduce((acc, next) => next(acc), {
     reactStrictMode: true,
+    // PROTOTYPE: design variants are off on the live site. See components/prototype/README.md.
+    env: { PROTOTYPE: process.env.VERCEL_ENV === 'production' ? 'off' : 'on' },
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
     images: {
       remotePatterns: [

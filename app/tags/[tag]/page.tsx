@@ -1,5 +1,7 @@
 import { buildTagCounts, getAllBlogs } from '@/lib/content/blog'
 import { allCoreContent, sortPosts } from '@/lib/content/utils'
+import { PrototypePage } from '@/components/prototype/gate'
+import { toPostSummary } from '@/components/prototype/to-post-summary'
 import ListLayoutWithTags from '@/layouts/list-layout-with-tags'
 import { Metadata } from 'next'
 import { genPageMetadata } from 'app/seo'
@@ -40,5 +42,9 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
   const filteredPosts = allCoreContent(
     sortPosts(allBlogs.filter((post) => post.tags && post.tags.map((t) => slug(t)).includes(tag)))
   )
-  return <ListLayoutWithTags posts={filteredPosts} title={title} tagCounts={tagCounts} />
+  return (
+    <PrototypePage view={{ page: 'writing', tag, posts: filteredPosts.map(toPostSummary) }}>
+      <ListLayoutWithTags posts={filteredPosts} title={title} tagCounts={tagCounts} />
+    </PrototypePage>
+  )
 }

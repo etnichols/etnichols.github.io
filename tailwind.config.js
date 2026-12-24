@@ -25,6 +25,8 @@ module.exports = {
       fontFamily: {
         // Updated to Space Grotesk — modern geometric sans-serif
         sans: ['var(--font-space-grotesk)', ...fontFamily.sans],
+        // PROTOTYPE: used by components/prototype
+        google: ['var(--font-google-sans)', ...fontFamily.sans],
       },
       colors: {
         // Color palette driven by theme-colors.js — change ACTIVE_THEME there to switch
