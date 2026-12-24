@@ -8,7 +8,7 @@ I've been working on a project the past few months for a team of doctors at the 
 
 The app is comprised of about 30 different images of the human body, which users can click on to see the anatomically correct labeling.
 
-![](/static/images/illustrator-to-react/demo.gif)
+![](/static/images/rightsite/demo.gif)
 
 I use Adobe Illustrator to make the interactive overlays for the illustrations. I export the overlay as an SVG, which I then use to create a [React Native SVG](https://github.com/react-native-community/react-native-svg) component. Unfortunately, the conversion from SVG to React Component is quite tedious. Removing useless defs and styles, uppercasing all the different shapes, removing the underscores between the path IDs -- all the stuff that makes your wrist ache and eyes glaze over. So I invested an afternoon to automate the conversion. The result: 50 lines of Python I wish I had wrote at the beginning of this project.
 
