@@ -50,6 +50,7 @@ module.exports = () => {
         // The writing page lists every post and filters by tag, so it replaced these.
         { source: '/blog/page/:page', destination: '/blog', permanent: true },
         { source: '/tags', destination: '/blog', permanent: true },
+        { source: '/about', destination: '/', permanent: false },
       ]
     },
     async headers() {

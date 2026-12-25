@@ -6,6 +6,7 @@ import { SearchConfig, SearchProvider } from 'pliny/search'
 import { Analytics as AnalyticsVercel } from '@vercel/analytics/react'
 import { Google_Sans, Google_Sans_Code } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import Footer from '@/components/footer'
 import Header from '@/components/header'
 import { Metadata } from 'next'
 import { ThemeProviders } from './theme-providers'
@@ -84,9 +85,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AnalyticsVercel />
           <GoogleAnalytics gaId="G-DQFY5V3V0V" />
           <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
-            <div className="mx-auto max-w-[42rem] px-6 pb-24 text-[17px] leading-7">
+            <div className="mx-auto flex min-h-screen max-w-[42rem] flex-col px-6 text-[17px] leading-7">
               <Header />
-              <main>{children}</main>
+              <main className="flex-1 pb-16">{children}</main>
+              <Footer />
             </div>
           </SearchProvider>
         </ThemeProviders>

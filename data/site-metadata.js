@@ -3,8 +3,6 @@ const siteMetadata = {
   title: 'etnichols blog',
   author: 'Evan Nichols',
   headerTitle: 'Evan Nichols',
-  intro:
-    'I’m a software engineer at Interact. Before that, I worked at Google on Assignments and Forms. I build side projects and write now and then.',
   language: 'en-us',
   theme: 'system', // system, dark or light
   // siteLogo: '/static/images/logo.png',

@@ -12,10 +12,10 @@ export default function Header() {
 
   return (
     <header className="flex items-center justify-between py-8 sm:py-12">
-      <Link href="/" className="font-medium">
+      <Link href="/" className="whitespace-nowrap font-medium">
         {siteMetadata.headerTitle}
       </Link>
-      <nav className="flex items-center gap-5">
+      <nav className="flex items-center gap-4 sm:gap-5">
         {headerNavLinks.map(({ href, title }) => (
           <Link
             key={href}
