@@ -1,26 +1,38 @@
 'use client'
 
-import { ReactNode, useState } from 'react'
+import { PointerEvent, ReactNode, useState } from 'react'
 
 const WIDTH = 400
 const HEIGHT = 500
 
-const SKIN = '#f0bf9c'
-const HAIR = '#5a3a28'
-const SHIRT = '#34405e'
+const SKIN = '#f3c5a5'
+const SKIN_SHADE = '#dc9f7d'
+const HAIR = '#43301f'
+const HAIR_LIGHT = '#6b4e36'
+const HAIR_GRAY = '#8f857b'
 const SHORTS = '#8793ab'
 const INK = '#1d2333'
 const CREAM = '#fff4e0'
 
-interface Part {
+const FACE =
+  'M132 102 C130 20 270 20 268 102 C269 136 264 160 246 181 Q226 203 200 203 Q174 203 154 181 C136 160 131 136 132 102Z'
+
+interface Label {
   id: string
   label: string
   /** Where the label points, in drawing units, and which side of that point it sits on. */
   x: number
   y: number
   side: 'above' | 'below'
-  drawing: ReactNode
 }
+
+/** Quarters of the head. They look like plain skin until they're active. */
+const headQuarters: (Label & { left: number; top: number })[] = [
+  { id: 'software', label: 'Software Engineer', x: 158, y: 4, side: 'above', left: 120, top: 8 },
+  { id: 'writing', label: 'Writing', x: 242, y: 4, side: 'above', left: 200, top: 8 },
+  { id: 'reading', label: 'Reading', x: 158, y: 208, side: 'below', left: 120, top: 108 },
+  { id: 'sports', label: 'Sports, probably', x: 242, y: 208, side: 'below', left: 200, top: 108 },
+]
 
 const shoe = (
   <>
@@ -32,39 +44,8 @@ const shoe = (
   </>
 )
 
-const parts: Part[] = [
-  {
-    id: 'software',
-    label: 'Software Engineer',
-    x: 158,
-    y: 14,
-    side: 'above',
-    drawing: <rect x="120" y="32" width="80" height="84" fill="#2b59d9" />,
-  },
-  {
-    id: 'writing',
-    label: 'Writing',
-    x: 242,
-    y: 14,
-    side: 'above',
-    drawing: <rect x="200" y="32" width="80" height="84" fill="#f7b733" />,
-  },
-  {
-    id: 'reading',
-    label: 'Reading',
-    x: 158,
-    y: 196,
-    side: 'below',
-    drawing: <rect x="120" y="116" width="80" height="76" fill="#f5a3bf" />,
-  },
-  {
-    id: 'sports',
-    label: 'Sports, probably',
-    x: 242,
-    y: 196,
-    side: 'below',
-    drawing: <rect x="200" y="116" width="80" height="76" fill="#35a893" />,
-  },
+/** Things Evan carries or wears. */
+const items: (Label & { drawing: ReactNode })[] = [
   {
     id: 'shrub',
     label: 'Shrub',
@@ -87,11 +68,11 @@ const parts: Part[] = [
   {
     id: 'sourdough',
     label: 'Sourdough',
-    x: 330,
+    x: 340,
     y: 188,
     side: 'above',
     drawing: (
-      <>
+      <g transform="translate(10 0)">
         <path
           d="M276 246 Q274 196 330 194 Q386 196 384 246 Q383 268 360 268 H300 Q277 268 276 246Z"
           fill="#a9632d"
@@ -109,7 +90,7 @@ const parts: Part[] = [
           strokeWidth="3.5"
           strokeLinecap="round"
         />
-      </>
+      </g>
     ),
   },
   {
@@ -127,15 +108,14 @@ const parts: Part[] = [
   },
 ]
 
-const headParts = parts.slice(0, 4)
-const heldParts = parts.slice(4, 6)
-const shoeParts = parts.slice(6)
+const heldItems = items.filter(({ id }) => id !== 'running')
+const shoes = items.filter(({ id }) => id === 'running')
+const labels: Label[] = [...headQuarters, ...items]
 
-/** The parts of the drawing that aren't labeled. */
 function Body() {
   return (
     <>
-      <g stroke={SKIN} strokeWidth="24" strokeLinecap="round">
+      <g stroke={SKIN} strokeWidth="24">
         <path d="M178 380 V436" />
         <path d="M222 380 V436" />
       </g>
@@ -143,114 +123,172 @@ function Body() {
         <path d="M178 422 V446" />
         <path d="M222 422 V446" />
       </g>
-      <path d="M154 326 H246 L252 392 H205 L200 362 L195 392 H148Z" fill={SHORTS} />
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M126 280 L80 278 M274 280 L320 278" stroke={SKIN} strokeWidth="22" />
-        <path d="M166 230 L132 274 M234 230 L268 274" stroke={SHIRT} strokeWidth="38" />
-      </g>
+      <path d="M150 326 H250 L254 392 H205 L200 362 L195 392 H146Z" fill={SHORTS} />
       <path
-        d="M178 210 Q152 212 147 232 L150 340 H250 L253 232 Q248 212 222 210 L200 240Z"
-        fill={SHIRT}
+        d="M134 270 L122 280 L80 278 M266 270 L278 280 L320 278"
+        fill="none"
+        stroke={SKIN}
+        strokeWidth="22"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path d="M183 180 H217 V214 L200 244 L183 214Z" fill={SKIN} />
+      {/* The outline keeps the black shirt visible on the dark theme. */}
       <path
-        d="M178 210 L200 240 L186 254 L168 214Z M222 210 L200 240 L214 254 L232 214Z"
-        fill={INK}
+        d="M174 212 L150 221 Q142 225 137 232 L108 266 L134 290 L147 275 L145 342 H255 L253 275 L266 290 L292 266 L263 232 Q258 225 250 221 L226 212 Q200 236 174 212Z"
+        fill="#0d0d0f"
+        strokeWidth="4"
+        strokeLinejoin="round"
+        className="stroke-[#0d0d0f] dark:stroke-neutral-500"
       />
-      <g fill={CREAM}>
-        {[
-          [168, 278, 20],
-          [230, 268, -30],
-          [222, 316, 40],
-          [174, 322, -15],
-          [138, 256, 50],
-          [264, 258, 10],
-        ].map(([x, y, angle]) => (
-          <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${angle})`}>
-            <ellipse cx="-4" rx="5" ry="3" />
-            <ellipse cx="4" rx="5" ry="3" />
-            <ellipse cy="-4" rx="3" ry="5" />
-          </g>
-        ))}
-      </g>
-      <circle cx="119" cy="118" r="13" fill={SKIN} />
-      <circle cx="281" cy="118" r="13" fill={SKIN} />
-      {/* Keeps the ears and neck from showing through when the head is dimmed. */}
-      <rect
-        x="120"
-        y="32"
-        width="160"
-        height="160"
-        rx="70"
-        className="fill-white dark:fill-gray-950"
-      />
+      <path d="M178 180 H222 V212 Q200 234 178 212Z" fill={SKIN} />
+      <path d="M178 190 H222 V198 Q200 216 178 200Z" fill={SKIN_SHADE} />
+      <text x="228" y="266" textAnchor="middle" fill="white" fontSize="10.5" fontWeight="700">
+        KC / NYC
+      </text>
     </>
   )
 }
 
-function FaceAndHair() {
+function Head({ activeId }: { activeId: string | null }) {
   return (
-    <g className="pointer-events-none">
-      <circle cx="172" cy="130" r="6.5" fill={INK} />
-      <circle cx="228" cy="130" r="6.5" fill={INK} />
+    <>
+      <g fill={SKIN}>
+        <ellipse cx="128" cy="124" rx="13" ry="20" />
+        <ellipse cx="272" cy="124" rx="13" ry="20" />
+      </g>
       <path
-        d="M178 154 Q200 174 222 154"
+        d="M124 114 Q119 124 126 134 M276 114 Q281 124 274 134"
         fill="none"
-        stroke={INK}
+        stroke={SKIN_SHADE}
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path d={FACE} fill={SKIN} />
+      <g clipPath="url(#face)" fill={SKIN_SHADE}>
+        {headQuarters.map(({ id, left, top }) => (
+          <rect
+            key={id}
+            x={left}
+            y={top}
+            width="80"
+            height="100"
+            className={`transition-opacity duration-150 motion-reduce:transition-none ${
+              activeId === id ? 'opacity-60' : 'opacity-0'
+            }`}
+          />
+        ))}
+      </g>
+      <g fill="#f0a48c" opacity="0.45">
+        <ellipse cx="156" cy="146" rx="13" ry="9" />
+        <ellipse cx="244" cy="146" rx="13" ry="9" />
+      </g>
+
+      {/* Hair: gray at the temples, parted on one side and swept across. */}
+      <path
+        d="M129 108 Q124 76 138 54 H156 Q142 80 140 108Z M271 108 Q276 76 262 54 H244 Q258 80 260 108Z"
+        fill={HAIR_GRAY}
+      />
+      <path
+        d="M131 88 Q124 50 148 32 Q168 10 212 9 Q256 10 270 44 Q276 64 269 88 Q265 72 254 62 Q216 66 160 54 Q142 66 131 88Z"
+        fill={HAIR}
+      />
+      <path
+        d="M160 50 Q176 28 212 24 M182 54 Q202 38 234 36 M216 58 Q234 50 254 52"
+        fill="none"
+        stroke={HAIR_LIGHT}
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+
+      <path
+        d="M154 104 Q166 95 184 101 M246 104 Q234 95 216 101"
+        fill="none"
+        stroke={HAIR}
         strokeWidth="6"
         strokeLinecap="round"
       />
+      {[170, 230].map((x) => (
+        <g key={x} transform={`translate(${x} 119)`}>
+          <ellipse rx="10" ry="6.5" fill="white" />
+          <circle r="5.5" fill="#6f95ad" />
+          <circle r="2.8" fill={INK} />
+          <path
+            d="M-11 -2 Q0 -10 11 -2"
+            fill="none"
+            stroke={INK}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
       <path
-        d="M118 92 Q108 36 156 22 Q194 2 238 15 Q292 30 282 92 Q268 78 260 62 Q238 58 222 42 Q184 60 143 55 Q134 76 118 92Z"
-        fill={HAIR}
+        d="M191 145 Q200 153 209 145 M160 152 Q155 160 158 168 M240 152 Q245 160 242 168"
+        fill="none"
+        stroke={SKIN_SHADE}
+        strokeWidth="4"
+        strokeLinecap="round"
       />
-    </g>
+      <path d="M168 161 Q200 169 232 161 Q226 188 200 188 Q174 188 168 161Z" fill="#8c3b38" />
+      <path d="M171 162 Q200 170 229 162 Q223 179 200 179 Q177 179 171 162Z" fill="white" />
+    </>
   )
 }
 
 /** A drawing of Evan. Pointing at, tapping or focusing a part says what it stands for. */
 export default function SelfPortrait() {
   const [activeId, setActiveId] = useState<string | null>(null)
-  const active = parts.find((part) => part.id === activeId)
+  const active = labels.find(({ id }) => id === activeId)
 
-  const renderPart = ({ id, label, drawing }: Part) => (
+  const interactive = ({ id, label }: Label) => ({
+    role: 'img',
+    'aria-label': label,
+    tabIndex: 0,
+    onPointerEnter: () => setActiveId(id),
+    onPointerLeave: (e: PointerEvent) => e.pointerType === 'mouse' && setActiveId(null),
+    onClick: () => setActiveId(id),
+    onFocus: () => setActiveId(id),
+    onBlur: () => setActiveId(null),
+  })
+
+  const renderItem = (item: (typeof items)[number]) => (
     <g
-      key={id}
-      role="img"
-      aria-label={label}
-      tabIndex={0}
-      onPointerEnter={() => setActiveId(id)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setActiveId(null)}
-      onClick={() => setActiveId(id)}
-      onFocus={() => setActiveId(id)}
-      onBlur={() => setActiveId(null)}
+      key={item.id}
+      {...interactive(item)}
       className={`cursor-pointer outline-none transition-opacity duration-150 motion-reduce:transition-none ${
-        active && activeId !== id ? 'opacity-30' : ''
+        active && active !== item ? 'opacity-30' : ''
       }`}
     >
-      {drawing}
+      {item.drawing}
     </g>
   )
 
   return (
     <div className="relative mx-auto w-full max-w-[25rem]">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="A drawing of Evan">
-        <clipPath id="head">
-          <rect x="120" y="32" width="160" height="160" rx="70" />
+        <clipPath id="face">
+          <path d={FACE} />
         </clipPath>
         <Body />
-        <g clipPath="url(#head)">{headParts.map(renderPart)}</g>
-        <FaceAndHair />
-        {heldParts.map(renderPart)}
-        <g stroke={SKIN} strokeWidth="13" strokeLinecap="round" className="pointer-events-none">
-          <path d="M58 274 H82 M318 274 H342" />
-        </g>
-        {shoeParts.map(renderPart)}
+        <Head activeId={activeId} />
+        {headQuarters.map((quarter) => (
+          <g key={quarter.id} {...interactive(quarter)} className="cursor-pointer outline-none">
+            <rect x={quarter.left} y={quarter.top} width="80" height="100" fill="transparent" />
+          </g>
+        ))}
+        {heldItems.map(renderItem)}
+        <path
+          d="M58 274 H82 M322 274 H350"
+          stroke={SKIN}
+          strokeWidth="13"
+          strokeLinecap="round"
+          className="pointer-events-none"
+        />
+        {shoes.map(renderItem)}
       </svg>
       {active && (
         <div
           aria-hidden
-          className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-neutral-900 px-4 py-1.5 font-medium text-white dark:bg-white dark:text-black ${
+          className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-neutral-900 px-4 py-1.5 font-medium text-white ring-2 ring-white dark:bg-white dark:text-black dark:ring-gray-950 ${
             active.side === 'above' ? '-translate-y-full' : ''
           }`}
           style={{
