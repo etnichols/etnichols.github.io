@@ -23,8 +23,8 @@ module.exports = {
         14: '2.75rem',
       },
       fontFamily: {
-        // Updated to Space Grotesk — modern geometric sans-serif
-        sans: ['var(--font-space-grotesk)', ...fontFamily.sans],
+        sans: ['var(--font-google-sans)', ...fontFamily.sans],
+        mono: ['var(--font-google-sans-code)', ...fontFamily.mono],
       },
       colors: {
         // Color palette driven by theme-colors.js — change ACTIVE_THEME there to switch
@@ -35,6 +35,8 @@ module.exports = {
       typography: ({ theme }) => ({
         DEFAULT: {
           css: {
+            // Long bare URLs would otherwise widen the page on phones.
+            overflowWrap: 'break-word',
             a: {
               color: theme('colors.primary.500'),
               '&:hover': {
@@ -42,12 +44,20 @@ module.exports = {
               },
               code: { color: theme('colors.primary.400') },
             },
-            'h1,h2': {
-              fontWeight: '700',
-              letterSpacing: theme('letterSpacing.tight'),
+            'h1,h2,h3': {
+              fontWeight: '500',
+              letterSpacing: '-0.015em',
+              scrollMarginTop: '2rem',
             },
-            h3: {
-              fontWeight: '600',
+            // The post title is the page's h1, but several posts also use h1 for sections.
+            h1: {
+              fontSize: '1.6em',
+              lineHeight: '1.25',
+              marginTop: '2em',
+              marginBottom: '0.7em',
+            },
+            img: {
+              borderRadius: theme('borderRadius.lg'),
             },
             code: {
               color: theme('colors.secondary.500'),
