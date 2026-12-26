@@ -19,14 +19,12 @@ export default function Page() {
       <FeaturedProjects />
       <ul className="mt-14 space-y-6">
         {pastProjects.map(({ slug, title, year, description }) => (
-          <li key={slug} className="grid gap-x-6 sm:grid-cols-[4rem_1fr]">
-            <p className="tabular-nums text-neutral-500 dark:text-neutral-400">{year}</p>
-            <div>
-              <Link href={`/blog/${slug}`} className="font-medium hover:underline">
-                {title}
-              </Link>
-              <p className="text-neutral-500 dark:text-neutral-400">{description}</p>
-            </div>
+          <li key={slug}>
+            <Link href={`/blog/${slug}`} className="font-medium hover:underline">
+              {title}
+            </Link>
+            <p className="text-neutral-500 dark:text-neutral-400">{year}</p>
+            <p className="text-neutral-500 dark:text-neutral-400">{description}</p>
           </li>
         ))}
       </ul>

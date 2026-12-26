@@ -9,12 +9,26 @@ const SKIN = '#f3c5a5'
 const SKIN_SHADE = '#dc9f7d'
 const HAIR = '#43301f'
 const HAIR_GRAY = '#8f857b'
+const GLASSES = '#7f794a'
 const SHORTS = '#8793ab'
+const SOCK = '#ccd4e0'
 const INK = '#1d2333'
 const CREAM = '#fff4e0'
 
 const FACE =
-  'M132 102 C130 20 270 20 268 102 C269 136 264 160 246 181 Q226 203 200 203 Q174 203 154 181 C136 160 131 136 132 102Z'
+  'M132 102 C130 4 270 4 268 102 C269 136 264 160 246 181 Q226 203 200 203 Q174 203 154 181 C136 160 131 136 132 102Z'
+
+/** The body is symmetrical, so paired parts are drawn once, on the right, and mirrored. */
+const MIRROR = 'translate(400 0) scale(-1 1)'
+
+function Pair({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <g transform={MIRROR}>{children}</g>
+      {children}
+    </>
+  )
+}
 
 /** Shrinks the head toward the neck. */
 const HEAD_TRANSFORM = 'translate(30 31) scale(0.85)'
@@ -32,17 +46,28 @@ interface Label {
 const headQuarters: (Label & { left: number; top: number })[] = [
   { id: 'software', label: 'Software Engineer', x: 164, y: 34, side: 'above', left: 120, top: 8 },
   { id: 'writing', label: 'Writing', x: 236, y: 34, side: 'above', left: 200, top: 8 },
-  { id: 'reading', label: 'Reading', x: 158, y: 208, side: 'below', left: 120, top: 108 },
+  { id: 'reading', label: 'Reading', x: 164, y: 208, side: 'below', left: 120, top: 108 },
   { id: 'sports', label: 'Sports, probably', x: 242, y: 208, side: 'below', left: 200, top: 108 },
 ]
 
-const shoe = (
+/** Drawn around the leg's center line, x = 228. The collar is as wide as the sock. */
+const shoeAndSock = (
   <>
-    <path d="M4 6 Q16 14 30 2 Q42 20 66 24 Q82 27 82 40 L2 40 Q-2 22 4 6Z" fill="#ff6b35" />
-    <path d="M4 6 Q16 14 30 2 L35 9 Q18 22 1 17Z" fill="#c9431a" />
-    <path d="M36 25 L44 14 M46 29 L54 19" stroke={CREAM} strokeWidth="4" strokeLinecap="round" />
-    <path d="M1 36 H83 Q87 49 76 49 H9 Q-1 49 1 36Z" fill={CREAM} />
-    <path d="M7 49 H78" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+    <path d="M215 424 H241 V456 H215Z" fill={SOCK} />
+    <path d="M215 431 H241" stroke="#ff6b35" strokeWidth="3" />
+    <rect x="207" y="475" width="86" height="14" rx="7" fill={INK} />
+    <path
+      d="M213 447 Q228 453 242 442 C248 455 258 460 271 462 C284 464 291 469 291 478 H209 C208 466 214 458 213 447Z"
+      fill="#ff6b35"
+    />
+    <path d="M213 447 Q228 453 242 442 L245 448 Q230 460 213 454Z" fill="#c9431a" />
+    <path
+      d="M250 463 L257 454 M260 467 L267 458"
+      stroke="white"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+    />
+    <rect x="207" y="472" width="86" height="12" rx="6" fill="#e3e8f0" />
   </>
 )
 
@@ -70,11 +95,11 @@ const items: (Label & { drawing: ReactNode })[] = [
   {
     id: 'sourdough',
     label: 'Sourdough',
-    x: 340,
+    x: 344,
     y: 188,
     side: 'above',
     drawing: (
-      <g transform="translate(10 0)">
+      <g transform="translate(14 0)">
         <path
           d="M276 246 Q274 196 330 194 Q386 196 384 246 Q383 268 360 268 H300 Q277 268 276 246Z"
           fill="#a9632d"
@@ -86,11 +111,13 @@ const items: (Label & { drawing: ReactNode })[] = [
         <path d="M292 238 Q304 204 364 214 Q328 218 302 244Z" fill="#fbe6c4" />
         <path d="M302 244 Q328 218 364 214 Q334 226 310 248Z" fill="#8a4c1f" />
         <path
-          d="M352 250 Q354 238 366 226 M346 244 L354 240 M350 234 L359 233 M362 247 L355 243 M369 238 L360 235"
+          d="M0 13 V-13 M-7 0 L0 7 L7 0 M-7 -8 L0 -1 L7 -8"
+          transform="translate(357 238) rotate(35)"
           fill="none"
           stroke="#fbe6c4"
-          strokeWidth="3.5"
+          strokeWidth="3"
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </g>
     ),
@@ -99,14 +126,9 @@ const items: (Label & { drawing: ReactNode })[] = [
     id: 'running',
     label: 'Running',
     x: 200,
-    y: 490,
+    y: 493,
     side: 'below',
-    drawing: (
-      <>
-        <g transform="translate(192 438) scale(-1 1)">{shoe}</g>
-        <g transform="translate(208 438)">{shoe}</g>
-      </>
-    ),
+    drawing: <Pair>{shoeAndSock}</Pair>,
   },
 ]
 
@@ -117,54 +139,66 @@ const labels: Label[] = [...headQuarters, ...items]
 function Body() {
   return (
     <>
-      <g stroke={SKIN} strokeWidth="24">
-        <path d="M178 380 V436" />
-        <path d="M222 380 V436" />
-      </g>
-      <g stroke={CREAM} strokeWidth="26">
-        <path d="M178 422 V446" />
-        <path d="M222 422 V446" />
-      </g>
-      <path d="M150 326 H250 L254 392 H205 L200 362 L195 392 H146Z" fill={SHORTS} />
-      <path
-        d="M134 270 L122 280 L80 278 M266 270 L278 280 L320 278"
-        fill="none"
-        stroke={SKIN}
-        strokeWidth="22"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Pair>
+        <path d="M216 380 H240 V426 H216Z" fill={SKIN} />
+        <path d="M199 330 H252 L255 394 H206 L199 366Z" fill={SHORTS} />
+        <path
+          d="M268 264 L280 275 Q284 278 291 278 L352 278"
+          fill="none"
+          stroke={SKIN}
+          strokeWidth="20"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Pair>
+      <path d="M179 180 H221 V214 Q200 236 179 214Z" fill={SKIN} />
+      <path d="M179 190 H221 V200 Q200 216 179 200Z" fill={SKIN_SHADE} />
       {/* The outline keeps the black shirt visible on the dark theme. */}
       <path
-        d="M174 212 L150 221 Q142 225 137 232 L108 266 L134 290 L147 275 L145 342 H255 L253 275 L266 290 L292 266 L263 232 Q258 225 250 221 L226 212 Q200 236 174 212Z"
+        d="M176 211 C166 215 156 217 148 221 Q141 225 136 231 L109 264 Q107 267 110 269 L131 288 Q134 290 136 287 L147 274 V340 Q147 343 150 343 H250 Q253 343 253 340 V274 L264 287 Q266 290 269 288 L290 269 Q293 267 291 264 L264 231 Q259 225 252 221 C244 217 234 215 224 211 Q200 239 176 211Z"
         fill="#0d0d0f"
-        strokeWidth="4"
+        strokeWidth="3"
         strokeLinejoin="round"
         className="stroke-[#0d0d0f] dark:stroke-neutral-500"
       />
-      <path d="M178 180 H222 V212 Q200 234 178 212Z" fill={SKIN} />
-      <path d="M178 190 H222 V198 Q200 216 178 200Z" fill={SKIN_SHADE} />
-      <text x="228" y="266" textAnchor="middle" fill="white" fontSize="10.5" fontWeight="700">
+      <path d="M171 214 Q200 247 229 214" fill="none" stroke="#3a3a40" strokeWidth="2" />
+      <text x="226" y="266" textAnchor="middle" fill="white" fontSize="10.5" fontWeight="700">
         KC / NYC
       </text>
     </>
   )
 }
 
+/** Thumbs go over whatever the hands are holding. */
+function Thumbs() {
+  return (
+    <g className="pointer-events-none">
+      <Pair>
+        <path
+          d="M318 279 Q316 268 324 262"
+          fill="none"
+          stroke={SKIN}
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+      </Pair>
+    </g>
+  )
+}
+
 function Head({ activeId }: { activeId: string | null }) {
   return (
     <>
-      <g fill={SKIN}>
-        <ellipse cx="128" cy="124" rx="13" ry="20" />
-        <ellipse cx="272" cy="124" rx="13" ry="20" />
-      </g>
-      <path
-        d="M124 114 Q119 124 126 134 M276 114 Q281 124 274 134"
-        fill="none"
-        stroke={SKIN_SHADE}
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
+      <Pair>
+        <ellipse cx="272" cy="124" rx="13" ry="20" fill={SKIN} />
+        <path
+          d="M276 114 Q281 124 274 134"
+          fill="none"
+          stroke={SKIN_SHADE}
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      </Pair>
       <path d={FACE} fill={SKIN} />
       <g clipPath="url(#face)" fill={SKIN_SHADE}>
         {headQuarters.map(({ id, left, top }) => (
@@ -181,19 +215,31 @@ function Head({ activeId }: { activeId: string | null }) {
         ))}
       </g>
 
-      {/* Hair: gray at the temples, parted on one side and swept across. */}
+      {/* Hair: gray at the sides, parted and swept across on top. */}
+      <Pair>
+        <path d="M242 48 C252 64 257 82 258 106 H270 C274 82 270 62 256 48Z" fill={HAIR_GRAY} />
+      </Pair>
       <path
-        d="M129 108 Q124 76 138 54 H156 Q142 80 140 108Z M271 108 Q276 76 262 54 H244 Q258 80 260 108Z"
-        fill={HAIR_GRAY}
-      />
-      <path
-        d="M131 88 Q124 50 148 32 Q168 10 212 9 Q256 10 270 44 Q276 64 269 88 Q265 72 254 62 Q216 66 160 54 Q142 66 131 88Z"
+        d="M130 86 C124 58 134 36 156 23 C182 8 226 6 250 21 C270 34 277 60 270 86 C267 75 260 67 251 60 C222 67 186 63 158 50 C145 58 135 71 130 86Z"
         fill={HAIR}
       />
+
+      <g fill="none" stroke={GLASSES} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <Pair>
+          <path
+            d="M208 112 Q208 104 216 103 Q234 101 252 104 Q258 105 258 111 C258 134 250 145 233 145 C216 145 208 134 208 112Z"
+            fill="white"
+            fillOpacity="0.3"
+          />
+          <path d="M258 108 L268 107" />
+        </Pair>
+        <path d="M192 112 Q200 105 208 112" />
+      </g>
+
       {/* Kept very plain on purpose: more detail than this starts to look uncanny. */}
       <g fill="none" stroke={INK} strokeLinecap="round">
-        <path d="M173 122 V126 M227 122 V126" strokeWidth="10" />
-        <path d="M182 156 Q200 171 218 156" strokeWidth="5" />
+        <path d="M168 122 V126 M232 122 V126" strokeWidth="9" />
+        <path d="M182 161 Q200 175 218 161" strokeWidth="5" />
       </g>
     </>
   )
@@ -243,13 +289,7 @@ export default function SelfPortrait() {
           ))}
         </g>
         {heldItems.map(renderItem)}
-        <path
-          d="M58 274 H82 M322 274 H350"
-          stroke={SKIN}
-          strokeWidth="13"
-          strokeLinecap="round"
-          className="pointer-events-none"
-        />
+        <Thumbs />
         {shoes.map(renderItem)}
       </svg>
       {active && (
