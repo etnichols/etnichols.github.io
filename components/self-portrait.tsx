@@ -8,7 +8,6 @@ const HEIGHT = 500
 const SKIN = '#f3c5a5'
 const SKIN_SHADE = '#dc9f7d'
 const HAIR = '#43301f'
-const HAIR_LIGHT = '#6b4e36'
 const HAIR_GRAY = '#8f857b'
 const SHORTS = '#8793ab'
 const INK = '#1d2333'
@@ -16,6 +15,9 @@ const CREAM = '#fff4e0'
 
 const FACE =
   'M132 102 C130 20 270 20 268 102 C269 136 264 160 246 181 Q226 203 200 203 Q174 203 154 181 C136 160 131 136 132 102Z'
+
+/** Shrinks the head toward the neck. */
+const HEAD_TRANSFORM = 'translate(30 31) scale(0.85)'
 
 interface Label {
   id: string
@@ -28,8 +30,8 @@ interface Label {
 
 /** Quarters of the head. They look like plain skin until they're active. */
 const headQuarters: (Label & { left: number; top: number })[] = [
-  { id: 'software', label: 'Software Engineer', x: 158, y: 4, side: 'above', left: 120, top: 8 },
-  { id: 'writing', label: 'Writing', x: 242, y: 4, side: 'above', left: 200, top: 8 },
+  { id: 'software', label: 'Software Engineer', x: 164, y: 34, side: 'above', left: 120, top: 8 },
+  { id: 'writing', label: 'Writing', x: 236, y: 34, side: 'above', left: 200, top: 8 },
   { id: 'reading', label: 'Reading', x: 158, y: 208, side: 'below', left: 120, top: 108 },
   { id: 'sports', label: 'Sports, probably', x: 242, y: 208, side: 'below', left: 200, top: 108 },
 ]
@@ -178,10 +180,6 @@ function Head({ activeId }: { activeId: string | null }) {
           />
         ))}
       </g>
-      <g fill="#f0a48c" opacity="0.45">
-        <ellipse cx="156" cy="146" rx="13" ry="9" />
-        <ellipse cx="244" cy="146" rx="13" ry="9" />
-      </g>
 
       {/* Hair: gray at the temples, parted on one side and swept across. */}
       <path
@@ -192,44 +190,11 @@ function Head({ activeId }: { activeId: string | null }) {
         d="M131 88 Q124 50 148 32 Q168 10 212 9 Q256 10 270 44 Q276 64 269 88 Q265 72 254 62 Q216 66 160 54 Q142 66 131 88Z"
         fill={HAIR}
       />
-      <path
-        d="M160 50 Q176 28 212 24 M182 54 Q202 38 234 36 M216 58 Q234 50 254 52"
-        fill="none"
-        stroke={HAIR_LIGHT}
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M154 104 Q166 95 184 101 M246 104 Q234 95 216 101"
-        fill="none"
-        stroke={HAIR}
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      {[170, 230].map((x) => (
-        <g key={x} transform={`translate(${x} 119)`}>
-          <ellipse rx="10" ry="6.5" fill="white" />
-          <circle r="5.5" fill="#6f95ad" />
-          <circle r="2.8" fill={INK} />
-          <path
-            d="M-11 -2 Q0 -10 11 -2"
-            fill="none"
-            stroke={INK}
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </g>
-      ))}
-      <path
-        d="M191 145 Q200 153 209 145 M160 152 Q155 160 158 168 M240 152 Q245 160 242 168"
-        fill="none"
-        stroke={SKIN_SHADE}
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path d="M168 161 Q200 169 232 161 Q226 188 200 188 Q174 188 168 161Z" fill="#8c3b38" />
-      <path d="M171 162 Q200 170 229 162 Q223 179 200 179 Q177 179 171 162Z" fill="white" />
+      {/* Kept very plain on purpose: more detail than this starts to look uncanny. */}
+      <g fill="none" stroke={INK} strokeLinecap="round">
+        <path d="M173 122 V126 M227 122 V126" strokeWidth="10" />
+        <path d="M182 156 Q200 171 218 156" strokeWidth="5" />
+      </g>
     </>
   )
 }
@@ -269,12 +234,14 @@ export default function SelfPortrait() {
           <path d={FACE} />
         </clipPath>
         <Body />
-        <Head activeId={activeId} />
-        {headQuarters.map((quarter) => (
-          <g key={quarter.id} {...interactive(quarter)} className="cursor-pointer outline-none">
-            <rect x={quarter.left} y={quarter.top} width="80" height="100" fill="transparent" />
-          </g>
-        ))}
+        <g transform={HEAD_TRANSFORM}>
+          <Head activeId={activeId} />
+          {headQuarters.map((quarter) => (
+            <g key={quarter.id} {...interactive(quarter)} className="cursor-pointer outline-none">
+              <rect x={quarter.left} y={quarter.top} width="80" height="100" fill="transparent" />
+            </g>
+          ))}
+        </g>
         {heldItems.map(renderItem)}
         <path
           d="M58 274 H82 M322 274 H350"
