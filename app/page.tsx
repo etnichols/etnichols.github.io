@@ -17,11 +17,11 @@ export default async function Page() {
       <h1 className="sr-only">{siteMetadata.author}</h1>
       <SelfPortrait />
       <div className="mt-16 space-y-6">
-        <SectionCard title="Projects" more={{ href: '/projects', label: 'All projects' }}>
-          <FeaturedProjects />
-        </SectionCard>
         <SectionCard title="Writing" more={{ href: '/blog', label: `All ${posts.length} posts` }}>
           <PostList posts={posts.slice(0, RECENT_POSTS)} />
+        </SectionCard>
+        <SectionCard title="Projects" more={{ href: '/projects', label: 'All projects' }}>
+          <FeaturedProjects />
         </SectionCard>
       </div>
     </>

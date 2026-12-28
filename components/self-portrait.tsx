@@ -44,7 +44,15 @@ interface Label {
 
 /** Quarters of the head. They look like plain skin until they're active. */
 const headQuarters: (Label & { left: number; top: number })[] = [
-  { id: 'software', label: 'Software Engineer', x: 164, y: 34, side: 'above', left: 120, top: 8 },
+  {
+    id: 'software',
+    label: 'Software Engineering',
+    x: 164,
+    y: 34,
+    side: 'above',
+    left: 120,
+    top: 8,
+  },
   { id: 'writing', label: 'Writing', x: 236, y: 34, side: 'above', left: 200, top: 8 },
   { id: 'reading', label: 'Reading', x: 164, y: 208, side: 'below', left: 120, top: 108 },
   { id: 'sports', label: 'Sports, probably', x: 242, y: 208, side: 'below', left: 200, top: 108 },
@@ -71,24 +79,65 @@ const shoeAndSock = (
   </>
 )
 
+/**
+ * Bubbles and steam stay hidden and paused until their item is active. Negative delays start each
+ * one partway through its loop, so there is something to see right away, even with reduced motion.
+ */
+const EFFECT =
+  'pointer-events-none opacity-0 transition-opacity duration-300 group-data-[active=true]:opacity-100 motion-reduce:transition-none'
+const PAUSED_UNTIL_ACTIVE =
+  '[animation-play-state:paused] motion-safe:group-data-[active=true]:[animation-play-state:running]'
+
+const bubbles = [
+  { x: 47, r: 2, delay: -0.3 },
+  { x: 55, r: 3, delay: -1.1 },
+  { x: 63, r: 2, delay: -0.7 },
+  { x: 70, r: 3.5, delay: -1.4 },
+  { x: 78, r: 2.5, delay: -0.1 },
+  { x: 84, r: 3, delay: -0.9 },
+  { x: 90, r: 2, delay: -1.3 },
+]
+
+const steam = [
+  { x: 322, y: 189, delay: -0.8 },
+  { x: 344, y: 185, delay: -1.6 },
+  { x: 366, y: 189, delay: -2.2 },
+]
+
 /** Things Evan carries or wears. */
 const items: (Label & { drawing: ReactNode })[] = [
   {
     id: 'shrub',
     label: 'Shrub',
     x: 68,
-    y: 172,
-    side: 'above',
+    y: 296,
+    side: 'below',
     drawing: (
       <>
-        <rect x="38" y="190" width="60" height="78" rx="13" fill="#dcebf2" />
-        <path d="M43 212 H93 V254 Q93 263 84 263 H52 Q43 263 43 254Z" fill="#c92a5b" />
-        <circle cx="56" cy="252" r="7" fill="#8f1740" />
-        <circle cx="71" cy="254" r="7" fill="#a51d4b" />
-        <circle cx="83" cy="248" r="6" fill="#8f1740" />
-        <rect x="50" y="220" width="36" height="17" rx="3" fill={CREAM} />
-        <path d="M56 228.5 H80" stroke="#c92a5b" strokeWidth="3" strokeLinecap="round" />
-        <rect x="42" y="176" width="52" height="16" rx="4" fill="#a9b4c4" />
+        {/* Holds the pointer steady while the jar shakes. */}
+        <rect x="38" y="176" width="60" height="92" fill="transparent" />
+        <g className="origin-[68px_268px] motion-safe:group-data-[active=true]:animate-simmer">
+          <rect x="38" y="190" width="60" height="78" rx="13" fill="#dcebf2" />
+          <path d="M43 212 H93 V254 Q93 263 84 263 H52 Q43 263 43 254Z" fill="#c92a5b" />
+          <g className={EFFECT} fill="#f59ab8">
+            {bubbles.map(({ x, r, delay }) => (
+              <circle
+                key={x}
+                cx={x}
+                cy="258"
+                r={r}
+                className={`animate-bubble ${PAUSED_UNTIL_ACTIVE}`}
+                style={{ animationDelay: `${delay}s` }}
+              />
+            ))}
+          </g>
+          <circle cx="56" cy="252" r="7" fill="#8f1740" />
+          <circle cx="71" cy="254" r="7" fill="#a51d4b" />
+          <circle cx="83" cy="248" r="6" fill="#8f1740" />
+          <rect x="50" y="220" width="36" height="17" rx="3" fill={CREAM} />
+          <path d="M56 228.5 H80" stroke="#c92a5b" strokeWidth="3" strokeLinecap="round" />
+          <rect x="42" y="176" width="52" height="16" rx="4" fill="#a9b4c4" />
+        </g>
       </>
     ),
   },
@@ -96,30 +145,47 @@ const items: (Label & { drawing: ReactNode })[] = [
     id: 'sourdough',
     label: 'Sourdough',
     x: 344,
-    y: 188,
-    side: 'above',
+    y: 296,
+    side: 'below',
     drawing: (
-      <g transform="translate(14 0)">
-        <path
-          d="M276 246 Q274 196 330 194 Q386 196 384 246 Q383 268 360 268 H300 Q277 268 276 246Z"
-          fill="#a9632d"
-        />
-        <path
-          d="M282 243 Q284 201 330 199 Q376 201 378 243 Q376 259 330 260 Q284 259 282 243Z"
-          fill="#cf8c48"
-        />
-        <path d="M292 238 Q304 204 364 214 Q328 218 302 244Z" fill="#fbe6c4" />
-        <path d="M302 244 Q328 218 364 214 Q334 226 310 248Z" fill="#8a4c1f" />
-        <path
-          d="M0 13 V-13 M-7 0 L0 7 L7 0 M-7 -8 L0 -1 L7 -8"
-          transform="translate(357 238) rotate(35)"
+      <>
+        <g
+          className={`${EFFECT} stroke-neutral-400 dark:stroke-neutral-300`}
           fill="none"
-          stroke="#fbe6c4"
-          strokeWidth="3"
+          strokeWidth="4"
           strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
+        >
+          {steam.map(({ x, y, delay }) => (
+            <path
+              key={x}
+              d={`M${x} ${y} q-7 -7 0 -14 t0 -14`}
+              className={`animate-steam ${PAUSED_UNTIL_ACTIVE}`}
+              style={{ animationDelay: `${delay}s` }}
+            />
+          ))}
+        </g>
+        <g transform="translate(14 0)">
+          <path
+            d="M276 246 Q274 196 330 194 Q386 196 384 246 Q383 268 360 268 H300 Q277 268 276 246Z"
+            fill="#a9632d"
+          />
+          <path
+            d="M282 243 Q284 201 330 199 Q376 201 378 243 Q376 259 330 260 Q284 259 282 243Z"
+            fill="#cf8c48"
+          />
+          <path d="M292 238 Q304 204 364 214 Q328 218 302 244Z" fill="#fbe6c4" />
+          <path d="M302 244 Q328 218 364 214 Q334 226 310 248Z" fill="#8a4c1f" />
+          <path
+            d="M0 13 V-13 M-7 0 L0 7 L7 0 M-7 -8 L0 -1 L7 -8"
+            transform="translate(357 238) rotate(35)"
+            fill="none"
+            stroke="#fbe6c4"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </>
     ),
   },
   {
@@ -265,7 +331,8 @@ export default function SelfPortrait() {
     <g
       key={item.id}
       {...interactive(item)}
-      className={`cursor-pointer outline-none transition-opacity duration-150 motion-reduce:transition-none ${
+      data-active={active === item}
+      className={`group cursor-pointer outline-none transition-opacity duration-150 motion-reduce:transition-none ${
         active && active !== item ? 'opacity-30' : ''
       }`}
     >

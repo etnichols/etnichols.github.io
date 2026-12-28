@@ -2,7 +2,7 @@
 const siteMetadata = {
   title: 'etnichols blog',
   author: 'Evan Nichols',
-  headerTitle: 'Evan Nichols',
+  headerTitle: 'etnichols',
   language: 'en-us',
   theme: 'system', // system, dark or light
   // siteLogo: '/static/images/logo.png',
