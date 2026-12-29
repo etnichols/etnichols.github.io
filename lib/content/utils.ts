@@ -9,7 +9,10 @@ function dateSortDesc(a: string, b: string): number {
 /**
  * Sort MDX documents by date descending (newest first).
  */
-export function sortPosts<T extends { date: string }>(posts: T[], dateKey: keyof T & string = 'date'): T[] {
+export function sortPosts<T extends { date: string }>(
+  posts: T[],
+  dateKey: keyof T & string = 'date'
+): T[] {
   return [...posts].sort((a, b) => dateSortDesc(String(a[dateKey]), String(b[dateKey])))
 }
 
@@ -38,4 +41,12 @@ export function allCoreContent<T extends BlogDoc>(contents: T[]): CoreContent<T>
     return mapped.filter((c) => !('draft' in c && c.draft === true))
   }
   return mapped
+}
+
+/**
+ * Keep only what a list of posts shows, since list data is sent to the browser. Drops
+ * drafts in production.
+ */
+export function toPostListItems(posts: BlogDoc[]) {
+  return allCoreContent(posts).map(({ slug, title, date, tags }) => ({ slug, title, date, tags }))
 }

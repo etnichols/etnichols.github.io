@@ -8,17 +8,8 @@ import type { AuthorDoc, BlogDoc } from '@/lib/content/types'
 import { allCoreContent, coreContent, sortPosts } from '@/lib/content/utils'
 import { Metadata } from 'next'
 import PageTitle from '@/components/page-title'
-import PostBanner from '@/layouts/post-banner'
 import PostLayout from '@/layouts/post-layout'
-import PostSimple from '@/layouts/post-simple'
 import siteMetadata from '@/data/site-metadata'
-
-const defaultLayout = 'PostLayout'
-const layouts = {
-  PostSimple,
-  PostLayout,
-  PostBanner,
-}
 
 export async function generateMetadata({
   params,
@@ -102,7 +93,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
   }
 
   const prev = sortedCoreContents[postIndex + 1]
-  const next = sortedCoreContents[postIndex - 1]
   const post = allBlogs.find((p) => p.slug === slug) as BlogDoc
   const authorList = post?.authors || ['default']
   const authorDetails = authorList.map((authorSlug) => {
@@ -119,17 +109,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
     })),
   }
 
-  const Layout = layouts[post.layout || defaultLayout]
-
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Layout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
+      <PostLayout content={mainContent} prev={prev}>
         {mdxBody}
-      </Layout>
+      </PostLayout>
     </>
   )
 }

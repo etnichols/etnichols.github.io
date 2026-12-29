@@ -4,20 +4,24 @@ import 'pliny/search/algolia.css'
 import { SearchConfig, SearchProvider } from 'pliny/search'
 
 import { Analytics as AnalyticsVercel } from '@vercel/analytics/react'
-import { Space_Grotesk } from 'next/font/google'
-import Footer from '@/components/footer'
+import { Google_Sans, Google_Sans_Code } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import Footer from '@/components/footer'
 import Header from '@/components/header'
 import { Metadata } from 'next'
-import SectionContainer from '@/components/section-container'
 import { ThemeProviders } from './theme-providers'
 import siteMetadata from '@/data/site-metadata'
 
-const spaceGrotesk = Space_Grotesk({
+const googleSans = Google_Sans({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-space-grotesk',
-  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-google-sans',
+})
+
+const googleSansCode = Google_Sans_Code({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-google-sans-code',
 })
 
 export const metadata: Metadata = {
@@ -64,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang={siteMetadata.language}
-      className={`${spaceGrotesk.variable} scroll-smooth`}
+      className={`${googleSans.variable} ${googleSansCode.variable} scroll-smooth`}
       suppressHydrationWarning
     >
       <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />
@@ -76,19 +80,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff" />
       <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000" />
       <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
-      <body className="bg-white text-black antialiased dark:bg-gray-950 dark:text-white">
+      <body className="bg-white font-sans text-neutral-900 antialiased dark:bg-gray-950 dark:text-neutral-100">
         <ThemeProviders>
           <AnalyticsVercel />
           <GoogleAnalytics gaId="G-DQFY5V3V0V" />
-          <SectionContainer>
-            <div className="flex h-screen flex-col justify-between font-sans">
-              <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
-                <Header />
-                <main className="mb-auto">{children}</main>
-              </SearchProvider>
+          <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
+            <div className="mx-auto flex min-h-screen max-w-[42rem] flex-col px-6 text-[17px] leading-7">
+              <Header />
+              <main className="flex-1 pb-16">{children}</main>
               <Footer />
             </div>
-          </SectionContainer>
+          </SearchProvider>
         </ThemeProviders>
       </body>
     </html>

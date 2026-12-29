@@ -1,25 +1,28 @@
-import Link from '@/components/link'
-import SocialIcon from '@/components/social-icons'
+import Link from './link'
 import siteMetadata from '@/data/site-metadata'
+
+const links: { title: string; href: string }[] = [
+  { title: 'Email', href: `mailto:${siteMetadata.email}` },
+  { title: 'GitHub', href: siteMetadata.github! },
+  { title: 'LinkedIn', href: siteMetadata.linkedin! },
+  { title: 'Twitter', href: siteMetadata.twitter! },
+]
 
 export default function Footer() {
   return (
-    <footer>
-      <div className="mt-16 flex flex-col items-center">
-        <div className="mb-3 flex space-x-4">
-          <SocialIcon kind="mail" href={`mailto:${siteMetadata.email}`} size={6} />
-          <SocialIcon kind="github" href={siteMetadata.github} size={6} />
-          <SocialIcon kind="facebook" href={siteMetadata.facebook} size={6} />
-          <SocialIcon kind="youtube" href={siteMetadata.youtube} size={6} />
-          <SocialIcon kind="linkedin" href={siteMetadata.linkedin} size={6} />
-          <SocialIcon kind="twitter" href={siteMetadata.twitter} size={6} />
-        </div>
-        <div className="mb-2 mb-4 flex space-x-2 text-sm text-gray-500 dark:text-gray-400">
-          <Link href="/">{siteMetadata.title}</Link>
-          <div>{` • `}</div>
-          <div>{`© ${new Date().getFullYear()}`}</div>
-        </div>
-      </div>
+    <footer className="py-12">
+      <ul className="flex flex-wrap gap-x-5 gap-y-1">
+        {links.map(({ title, href }) => (
+          <li key={title}>
+            <Link
+              href={href}
+              className="text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white"
+            >
+              {title}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </footer>
   )
 }
